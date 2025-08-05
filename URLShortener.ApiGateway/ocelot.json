@@ -1,0 +1,65 @@
+﻿{
+    "Routes": [
+        {
+            "DownstreamPathTemplate": "/api/users/{everything}",
+            "DownstreamScheme": "https",
+            "DownstreamHostAndPorts": [
+                {
+                    "Host": "localhost",
+                    "Port": 5270
+                }
+            ],
+            "UpstreamPathTemplate": "/api/users/{everything}",
+            "UpstreamHttpMethod": [ "GET", "POST", "PUT", "DELETE" ],
+            "Key": "users"
+        },
+        {
+            "DownstreamPathTemplate": "/api/urls/{everything}",
+            "DownstreamScheme": "https",
+            "DownstreamHostAndPorts": [
+                {
+                    "Host": "localhost",
+                    "Port": 5001
+                }
+            ],
+            "UpstreamPathTemplate": "/api/urls/{everything}",
+            "UpstreamHttpMethod": [ "GET", "POST", "PUT", "DELETE" ],
+            "Key": "urls"
+        },
+        {
+            // --- CORRECTED LINE ---
+            "DownstreamPathTemplate": "/api/urls/{shortCode}",
+            // --- END CORRECTION ---
+            "DownstreamScheme": "https",
+            "DownstreamHostAndPorts": [
+                {
+                    "Host": "localhost",
+                    "Port": 5001
+                }
+            ],
+            "UpstreamPathTemplate": "/{shortCode}",
+            "UpstreamHttpMethod": [ "GET" ],
+            "Key": "redirect"
+        },
+        {
+            "DownstreamPathTemplate": "/api/redistest/{everything}",
+            "DownstreamScheme": "https",
+            "DownstreamHostAndPorts": [
+                {
+                    "Host": "localhost",
+                    "Port": 7001
+                }
+            ],
+            "UpstreamPathTemplate": "/api/redistest/{everything}",
+            "UpstreamHttpMethod": [ "GET", "POST", "PUT", "DELETE" ],
+            "Key": "redistest"
+        }
+    ],
+    "GlobalConfiguration": {
+        "BaseUrl": "https://localhost:5280",
+        "RateLimitOptions": {
+            "QuotaExceededMessage": "Rate limit exceeded",
+            "HttpStatusCode": 429
+        }
+    }
+}
