@@ -18,6 +18,7 @@ namespace URLShortener.UrlService.Services
         private readonly Random _random;
         private readonly string _baseUrl;
         private readonly IConfiguration _configuration;
+        private readonly IServiceScopeFactory _scopeFactory;
 
         /// <summary>
         /// Constructor with dependency injection including cache service
@@ -26,7 +27,7 @@ namespace URLShortener.UrlService.Services
         /// <param name="logger">Logger for diagnostics</param>
         /// <param name="cacheService">Redis cache service for performance</param>
         /// <param name="configuration">Application configuration</param>
-        public UrlService(UrlDbContext context, ILogger<UrlService> logger, ICacheService cacheService, IConfiguration configuration)
+        public UrlService(UrlDbContext context, ILogger<UrlService> logger, ICacheService cacheService, IConfiguration configuration, IServiceScopeFactory scopeFactory)
         {
             _context = context;
             _logger = logger;
@@ -34,6 +35,7 @@ namespace URLShortener.UrlService.Services
             _random = new Random();
             _configuration = configuration;
             _baseUrl = configuration["AppSettings:PublicBaseUrl"] ?? "https://localhost:5280";
+            _scopeFactory = scopeFactory;
         }
 
         /// <summary>
@@ -417,6 +419,42 @@ namespace URLShortener.UrlService.Services
             {
                 _logger.LogError(ex, "Error incrementing click count for: {ShortCode}", shortCode);
             }
+        }
+
+        /// <summary>
+        /// Increments click count in the background using a new DI scope (safe for fire-and-forget)
+        /// </summary>
+        public void IncrementClickCountInBackground(string shortCode)
+        {
+            Task.Run(async () =>
+            {
+                using (var scope = _scopeFactory.CreateScope())
+                {
+                    var dbContext = scope.ServiceProvider.GetRequiredService<UrlDbContext>();
+                    var cacheService = scope.ServiceProvider.GetRequiredService<ICacheService>();
+                    var logger = scope.ServiceProvider.GetRequiredService<ILogger<UrlService>>();
+                    try
+                    {
+                        var urlEntity = await dbContext.Urls
+                            .Where(u => u.ShortCode == shortCode && u.IsActive)
+                            .FirstOrDefaultAsync();
+                        if (urlEntity != null)
+                        {
+                            urlEntity.ClickCount++;
+                            urlEntity.LastAccessedAt = DateTime.UtcNow;
+                            await dbContext.SaveChangesAsync();
+                            var clickCacheKey = string.Format(UrlCacheKeys.URL_CLICKS, shortCode);
+                            await cacheService.SetAsync(clickCacheKey, urlEntity.ClickCount, TimeSpan.FromMinutes(15));
+                            var infoCacheKey = string.Format(UrlCacheKeys.URL_INFO, shortCode);
+                            await cacheService.RemoveAsync(infoCacheKey);
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        logger.LogError(ex, "Error incrementing click count for: {ShortCode}", shortCode);
+                    }
+                }
+            });
         }
 
         /// <summary>

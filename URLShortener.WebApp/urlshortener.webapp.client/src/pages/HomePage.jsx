@@ -6,7 +6,7 @@ import { AuthModal } from '../components/AuthModal';
 
 export const HomePage = () => {
     console.log("HomePage component rendered");
-    const { user, isAuthenticated } = useAuth();
+    const { user, isAuthenticated, setUrlsChanged } = useAuth();
     const [url, setUrl] = useState('');
     const [customCode, setCustomCode] = useState('');
     const [title, setTitle] = useState('');
@@ -78,6 +78,7 @@ export const HomePage = () => {
             console.log("API Response received:", response);
             // Extract the actual UrlResponse data from the ApiResponse wrapper
             setShortUrl(response.data.data);
+            setUrlsChanged(true);
             setUrl('');
             setCustomCode('');
             setTitle('');

@@ -51,9 +51,9 @@ export const AuthProvider = ({ children }) => {
         }
     };
 
-    const register = async (name, email, password) => {
+    const register = async (name, email, password, confirmPassword) => {
         try {
-            const response = await apiService.registerUser({ name, email, password });
+            const response = await apiService.registerUser({ name, email, password, confirmPassword });
             const userData = response.data.data;
             
             setUser(userData);
@@ -94,6 +94,8 @@ export const AuthProvider = ({ children }) => {
         }
     };
 
+    const [urlsChanged, setUrlsChanged] = useState(false);
+
     const value = {
         user,
         isAuthenticated,
@@ -101,7 +103,9 @@ export const AuthProvider = ({ children }) => {
         login,
         register,
         logout,
-        updateUserProfile
+        updateUserProfile,
+        urlsChanged,
+        setUrlsChanged
     };
 
     return (

@@ -9,6 +9,12 @@ using Microsoft.Extensions.Caching.StackExchangeRedis;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// Configure Kestrel to listen on HTTPS port 5270
+builder.WebHost.ConfigureKestrel(options =>
+{
+    options.ListenLocalhost(5270, o => o.UseHttps());
+});
+
 // Add services to the container.
 builder.Services.AddControllers();
 

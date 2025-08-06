@@ -60,7 +60,7 @@ export const AuthModal = ({ isOpen, onClose, initialMode = 'login' }) => {
                     return;
                 }
 
-                const result = await register(formData.name, formData.email, formData.password);
+                const result = await register(formData.name, formData.email, formData.password, formData.confirmPassword);
                 if (result.success) {
                     onClose();
                 } else {

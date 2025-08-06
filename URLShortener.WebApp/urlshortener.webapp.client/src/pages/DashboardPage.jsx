@@ -3,7 +3,7 @@ import { useAuth } from '../contexts/AuthContext';
 import { apiService } from '../services/api';
 
 export const DashboardPage = () => {
-    const { user, logout } = useAuth();
+    const { user, logout, urlsChanged, setUrlsChanged } = useAuth();
     const [urls, setUrls] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState('');
@@ -13,8 +13,9 @@ export const DashboardPage = () => {
     useEffect(() => {
         if (user) {
             fetchUserUrls();
+            if (urlsChanged) setUrlsChanged(false);
         }
-    }, [user]);
+    }, [user, urlsChanged]);
 
     const fetchUserUrls = async () => {
         try {

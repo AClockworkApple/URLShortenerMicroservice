@@ -139,7 +139,7 @@ namespace URLShortener.UrlService.Services
             try
             {
                 var value = await _database.StringGetAsync(key);
-                return value.HasValue ? value : 0;
+                return value.HasValue ? (long)value : 0;
             }
             catch (Exception ex)
             {
